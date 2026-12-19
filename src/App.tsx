@@ -414,6 +414,10 @@ export function App() {
     }
   };
 
+  const unlockStageAudio = () => {
+    if (soundEnabled && volume > 0) musicAudio.unlock();
+  };
+
   const targetStep = mode === 'follow' ? getCurrentTargetStep(followState) : null;
   const highlightedNoteIndex = isDemoPlaying
     ? demoNoteIndex
@@ -497,6 +501,11 @@ export function App() {
       {/* Main Music Stage */}
       <main
         ref={stageRef}
+        onPointerUpCapture={(event) => {
+          // Touch and pen can grant audio activation only after release.
+          if (event.pointerType !== 'mouse') unlockStageAudio();
+        }}
+        onClickCapture={unlockStageAudio}
         className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center gap-3 sm:gap-4"
       >
         {/* Title & Switchers */}

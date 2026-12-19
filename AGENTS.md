@@ -32,6 +32,6 @@
 
 ## 本项目约定与已知坑点
 - **构建门禁**：每次修改后必须确保 `npm test`、`npm run lint`、`npm run build` 全部无报错通过。
-- **移动端音频解锁**：iOS Safari 要求在 `pointerdown` / `click` 用户手势内创建或恢复 `AudioContext`，切勿在页面加载时静默假定音频已激活。
+- **移动端音频解锁**：乐器在 `pointerdown` 时触发单次敲击。触屏和触控笔在 `pointerup` 时获得用户激活，因此在舞台的 `pointerup` 和 `click` 捕获阶段单独尝试恢复 `AudioContext`，包括 iOS Safari 的 `interrupted` 状态。
 - **幼儿零挫败体验**：跟弹模式下按错键仍正常发出对应乐音，仅在正确命中目标键时推进进度与奖励星星，不播放刺耳报错音。
 - **部署安全**：服务器密钥全走 GitHub Secrets（`SERVER_HOST` / `SERVER_PORT` / `SERVER_USER` / `SERVER_SSH_KEY` / `SERVER_DEPLOY_PATH`），严禁写入仓库。

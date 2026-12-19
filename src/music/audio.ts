@@ -19,7 +19,7 @@ class MusicAudioEngine {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
       void this.ctx.resume().catch(() => {
         // Ignore resume failure outside direct gesture
       });
@@ -47,6 +47,7 @@ class MusicAudioEngine {
   }
 
   unlock(): void {
+    if (this.ctx?.state === 'running') return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     try {
