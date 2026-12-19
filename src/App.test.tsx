@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import confetti from 'canvas-confetti';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -87,7 +87,7 @@ describe('App music stage', () => {
     expect(drumSpy).toHaveBeenCalledWith('kick', { enabled: true, volume: 0.8 });
 
     fireEvent.click(screen.getByRole('button', { name: '动物合唱团' }));
-    fireEvent.pointerDown(screen.getByTestId('choir-animal-cat'), {
+    fireEvent.pointerDown(screen.getByTestId('choir-note-0'), {
       clientX: 80,
       clientY: 180,
     });
@@ -146,6 +146,34 @@ describe('App music stage', () => {
     expect(screen.getByRole('dialog', { name: '儿歌演奏完成庆祝' })).toBeInTheDocument();
     expect(screen.getByTestId('star-count')).toHaveTextContent('3');
     expect(window.localStorage.getItem(STARS_STORAGE_KEY)).toBe('3');
+  });
+
+  it.each(['彩虹木琴', '动物合唱团'])('guides and plays the correct register on %s', (instrument) => {
+    const xyloSpy = vi.spyOn(musicAudio, 'playXylophoneNote').mockImplementation(() => {});
+    const animalSpy = vi.spyOn(musicAudio, 'playAnimalNote').mockImplementation(() => {});
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: instrument }));
+    fireEvent.click(screen.getByRole('button', { name: '跟着星星弹儿歌' }));
+    fireEvent.click(screen.getByRole('button', { name: '《祝你生日快乐》' }));
+
+    const lowSol = screen.getByRole('button', { name: /低5 Sol/ });
+    expect(within(lowSol).getByTestId('star-guide-8')).toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByRole('button', { name: /(?:^| )5 Sol/ }));
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+
+    fireEvent.pointerDown(lowSol);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '4');
+
+    fireEvent.click(screen.getByRole('button', { name: '示范听一遍' }));
+    act(() => vi.advanceTimersByTime(0));
+    if (instrument === '彩虹木琴') {
+      expect(xyloSpy.mock.calls.map(([index]) => index)).toEqual([4, 8, 8]);
+    } else {
+      expect(animalSpy.mock.calls.map(([id, index]) => [id, index])).toEqual([
+        ['sheep', 4], ['sheep', 8], ['sheep', 8],
+      ]);
+    }
   });
 
   it('toggles sound mute state cleanly', () => {

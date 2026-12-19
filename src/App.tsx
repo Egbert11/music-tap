@@ -634,7 +634,7 @@ export function App() {
       {/* Footer hint */}
       <footer className="relative z-10 mx-auto w-full max-w-5xl text-center text-xs font-bold text-slate-500">
         支持多指触控敲击，电脑端也可用键盘 <span className="font-black">1-8</span> 或{' '}
-        <span className="font-black">A S D F G H J K</span> 演奏
+        <span className="font-black">A S D F G H J K</span> 演奏，低音用 <span className="font-black">Z X C</span>
       </footer>
 
       {/* Song completion celebration */}

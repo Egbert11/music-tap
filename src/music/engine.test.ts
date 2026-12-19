@@ -3,6 +3,7 @@ import {
   ANIMAL_CHOIR,
   DRUM_PADS,
   MELODIC_NOTES,
+  MELODIC_NOTES_BY_PITCH,
   resolveDrumShortcut,
   resolveMelodicShortcut,
 } from './instruments';
@@ -13,6 +14,7 @@ import {
   createFollowState,
   getCurrentTargetStep,
   getFollowProgressPercent,
+  getSongConfig,
   handleFollowNoteTap,
   loadSavedStars,
   saveStars,
@@ -21,21 +23,22 @@ import {
 import { SONGS } from './songs';
 
 describe('instruments configuration', () => {
-  it('defines 8 graduated C5-C6 melodic notes for the xylophone and choir', () => {
-    expect(MELODIC_NOTES).toHaveLength(8);
-    expect(MELODIC_NOTES[0].pitch).toBe('C5');
-    expect(MELODIC_NOTES[7].pitch).toBe('C6');
+  it('defines 11 graduated G4-C6 melodic notes for the xylophone and choir', () => {
+    const notes = MELODIC_NOTES_BY_PITCH;
+    expect(notes.map((note) => note.pitch)).toEqual([
+      'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6',
+    ]);
+    expect(notes[0].freq * 2).toBeCloseTo(notes[7].freq, 1);
 
-    for (let i = 1; i < MELODIC_NOTES.length; i += 1) {
-      expect(MELODIC_NOTES[i].freq).toBeGreaterThan(MELODIC_NOTES[i - 1].freq);
-      expect(MELODIC_NOTES[i].heightPercent).toBeLessThan(
-        MELODIC_NOTES[i - 1].heightPercent,
-      );
+    for (let i = 1; i < notes.length; i += 1) {
+      expect(notes[i].freq).toBeGreaterThan(notes[i - 1].freq);
+      expect(notes[i].heightPercent).toBeLessThan(notes[i - 1].heightPercent);
     }
 
-    expect(ANIMAL_CHOIR).toHaveLength(8);
+    expect(ANIMAL_CHOIR).toHaveLength(notes.length);
     ANIMAL_CHOIR.forEach((member, idx) => {
       expect(member.noteIndex).toBe(idx);
+      expect(member.numberLabel).toBe(MELODIC_NOTES[idx].numberLabel);
     });
   });
 
@@ -53,7 +56,10 @@ describe('instruments configuration', () => {
     expect(resolveMelodicShortcut('1')).toBe(0);
     expect(resolveMelodicShortcut('a')).toBe(0);
     expect(resolveMelodicShortcut('K')).toBe(7);
-    expect(resolveMelodicShortcut('z')).toBeNull();
+    expect(resolveMelodicShortcut('Z')).toBe(8);
+    expect(resolveMelodicShortcut('x')).toBe(9);
+    expect(resolveMelodicShortcut('c')).toBe(10);
+    expect(resolveMelodicShortcut('q')).toBeNull();
 
     expect(resolveDrumShortcut(' ')).toBe('kick');
     expect(resolveDrumShortcut('S')).toBe('snare');
@@ -63,6 +69,21 @@ describe('instruments configuration', () => {
 });
 
 describe('songs catalog', () => {
+  it('uses the lower Sol in both endings of Two Tigers', () => {
+    const pitches = getSongConfig('two-tigers').steps.map((step) => MELODIC_NOTES[step.noteIndex].pitch);
+    expect(pitches.slice(-6)).toEqual(['C5', 'G4', 'C5', 'C5', 'G4', 'C5']);
+  });
+
+  it('preserves the octave leap and both registers of Happy Birthday in C', () => {
+    const pitches = getSongConfig('happy-birthday').steps.map((step) => MELODIC_NOTES[step.noteIndex].pitch);
+    expect(pitches).toEqual([
+      'G4', 'G4', 'A4', 'G4', 'C5', 'B4',
+      'G4', 'G4', 'A4', 'G4', 'D5', 'C5',
+      'G4', 'G4', 'G5', 'E5', 'C5', 'B4', 'A4',
+      'F5', 'F5', 'E5', 'C5', 'D5', 'C5',
+    ]);
+  });
+
   it('includes all 5 required songs with valid note indices and lyrics', () => {
     expect(SONGS.map((s) => s.title)).toEqual([
       '《小星星》',
@@ -77,7 +98,7 @@ describe('songs catalog', () => {
       expect(song.tempoMs).toBeGreaterThan(200);
       for (const step of song.steps) {
         expect(step.noteIndex).toBeGreaterThanOrEqual(0);
-        expect(step.noteIndex).toBeLessThan(8);
+        expect(step.noteIndex).toBeLessThan(MELODIC_NOTES.length);
         expect(step.lyric.trim().length).toBeGreaterThan(0);
         expect(step.durationBeats).toBeGreaterThan(0);
       }
@@ -92,7 +113,7 @@ describe('follow-along progression engine', () => {
     expect(getFollowProgressPercent(state)).toBe(0);
 
     const firstTarget = getCurrentTargetStep(state)!;
-    const wrongNote = (firstTarget.noteIndex + 1) % 8;
+    const wrongNote = (firstTarget.noteIndex + 1) % MELODIC_NOTES.length;
 
     state = handleFollowNoteTap(state, wrongNote);
     expect(state.stepIndex).toBe(0);

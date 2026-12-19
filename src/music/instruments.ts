@@ -93,7 +93,7 @@ export const INSTRUMENTS: readonly InstrumentTabConfig[] = [
   },
 ] as const;
 
-export const MELODIC_NOTES: readonly MelodicNote[] = [
+const melodicNotes = [
   {
     index: 0,
     numberLabel: '1',
@@ -105,7 +105,7 @@ export const MELODIC_NOTES: readonly MelodicNote[] = [
     borderHex: '#e11d48',
     bgClass: 'bg-gradient-to-b from-rose-400 to-rose-500 border-rose-700',
     face: 'star',
-    heightPercent: 100,
+    heightPercent: 88,
   },
   {
     index: 1,
@@ -118,7 +118,7 @@ export const MELODIC_NOTES: readonly MelodicNote[] = [
     borderHex: '#ea580c',
     bgClass: 'bg-gradient-to-b from-orange-400 to-orange-500 border-orange-700',
     face: 'cat',
-    heightPercent: 95,
+    heightPercent: 84,
   },
   {
     index: 2,
@@ -131,7 +131,7 @@ export const MELODIC_NOTES: readonly MelodicNote[] = [
     borderHex: '#ca8a04',
     bgClass: 'bg-gradient-to-b from-amber-300 to-amber-400 border-amber-600',
     face: 'duck',
-    heightPercent: 90,
+    heightPercent: 80,
   },
   {
     index: 3,
@@ -144,7 +144,7 @@ export const MELODIC_NOTES: readonly MelodicNote[] = [
     borderHex: '#16a34a',
     bgClass: 'bg-gradient-to-b from-emerald-400 to-emerald-500 border-emerald-700',
     face: 'frog',
-    heightPercent: 85,
+    heightPercent: 76,
   },
   {
     index: 4,
@@ -157,7 +157,7 @@ export const MELODIC_NOTES: readonly MelodicNote[] = [
     borderHex: '#0d9488',
     bgClass: 'bg-gradient-to-b from-teal-400 to-teal-500 border-teal-700',
     face: 'bear',
-    heightPercent: 80,
+    heightPercent: 72,
   },
   {
     index: 5,
@@ -170,7 +170,7 @@ export const MELODIC_NOTES: readonly MelodicNote[] = [
     borderHex: '#0284c7',
     bgClass: 'bg-gradient-to-b from-sky-400 to-sky-500 border-sky-700',
     face: 'rabbit',
-    heightPercent: 75,
+    heightPercent: 68,
   },
   {
     index: 6,
@@ -183,7 +183,7 @@ export const MELODIC_NOTES: readonly MelodicNote[] = [
     borderHex: '#4f46e5',
     bgClass: 'bg-gradient-to-b from-indigo-400 to-indigo-500 border-indigo-700',
     face: 'dino',
-    heightPercent: 70,
+    heightPercent: 64,
   },
   {
     index: 7,
@@ -196,9 +196,52 @@ export const MELODIC_NOTES: readonly MelodicNote[] = [
     borderHex: '#c026d3',
     bgClass: 'bg-gradient-to-b from-fuchsia-400 to-fuchsia-500 border-fuchsia-700',
     face: 'crown-star',
-    heightPercent: 65,
+    heightPercent: 60,
   },
-] as const;
+  {
+    index: 8,
+    numberLabel: '低5',
+    solfege: 'Sol',
+    pitch: 'G4',
+    freq: 392.0,
+    shortcuts: ['z'],
+    colorHex: '#0f766e',
+    borderHex: '#134e4a',
+    bgClass: 'bg-gradient-to-b from-teal-600 to-teal-700 border-teal-900',
+    face: 'bear',
+    heightPercent: 100,
+  },
+  {
+    index: 9,
+    numberLabel: '低6',
+    solfege: 'La',
+    pitch: 'A4',
+    freq: 440.0,
+    shortcuts: ['x'],
+    colorHex: '#0369a1',
+    borderHex: '#0c4a6e',
+    bgClass: 'bg-gradient-to-b from-sky-600 to-sky-700 border-sky-900',
+    face: 'rabbit',
+    heightPercent: 96,
+  },
+  {
+    index: 10,
+    numberLabel: '低7',
+    solfege: 'Si',
+    pitch: 'B4',
+    freq: 493.88,
+    shortcuts: ['c'],
+    colorHex: '#4338ca',
+    borderHex: '#312e81',
+    bgClass: 'bg-gradient-to-b from-indigo-600 to-indigo-700 border-indigo-900',
+    face: 'dino',
+    heightPercent: 92,
+  },
+] as const satisfies readonly MelodicNote[];
+
+export type MelodicPitch = (typeof melodicNotes)[number]['pitch'];
+export const MELODIC_NOTES: readonly MelodicNote[] = melodicNotes;
+export const MELODIC_NOTES_BY_PITCH = [...MELODIC_NOTES].sort((a, b) => a.freq - b.freq);
 
 export const DRUM_PADS: readonly DrumPadConfig[] = [
   {
@@ -253,7 +296,7 @@ export const DRUM_PADS: readonly DrumPadConfig[] = [
   },
 ] as const;
 
-export const ANIMAL_CHOIR: readonly AnimalChoirMember[] = [
+const choirVoices: readonly AnimalChoirMember[] = [
   {
     id: 'cat',
     noteIndex: 0,
@@ -343,6 +386,20 @@ export const ANIMAL_CHOIR: readonly AnimalChoirMember[] = [
     bgClass: 'from-fuchsia-200 to-fuchsia-300 border-fuchsia-500',
   },
 ] as const;
+
+export const ANIMAL_CHOIR: readonly AnimalChoirMember[] = [
+  ...choirVoices,
+  ...[choirVoices[4], choirVoices[5], choirVoices[6]].map((voice, index) => {
+    const note = MELODIC_NOTES[choirVoices.length + index];
+    return {
+      ...voice,
+      noteIndex: note.index,
+      numberLabel: note.numberLabel,
+      shortcuts: note.shortcuts,
+      colorHex: note.colorHex,
+    };
+  }),
+];
 
 export function resolveMelodicShortcut(key: string): number | null {
   const normalized = key.toLowerCase();

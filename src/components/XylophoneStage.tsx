@@ -1,6 +1,6 @@
 import { useRef, type PointerEvent } from 'react';
 import { Star } from 'lucide-react';
-import { MELODIC_NOTES } from '../music/instruments';
+import { MELODIC_NOTES_BY_PITCH } from '../music/instruments';
 import { XylophoneFaceSvg } from './InstrumentFaces';
 
 interface XylophoneStageProps {
@@ -39,16 +39,16 @@ export function XylophoneStage({
     >
       {/* Decorative wooden rails behind bars */}
       <div
-        className="pointer-events-none absolute inset-x-6 top-1/3 hidden h-4 rounded-full bg-amber-600/30 sm:block"
+        className="pointer-events-none absolute inset-x-6 top-1/3 hidden h-4 rounded-full bg-amber-600/30 md:block"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-x-6 bottom-1/4 hidden h-4 rounded-full bg-amber-600/30 sm:block"
+        className="pointer-events-none absolute inset-x-6 bottom-1/4 hidden h-4 rounded-full bg-amber-600/30 md:block"
         aria-hidden="true"
       />
 
-      <div className="relative grid grid-cols-4 gap-2.5 sm:flex sm:h-[310px] sm:items-end sm:gap-3">
-        {MELODIC_NOTES.map((note) => {
+      <div className="relative grid grid-cols-4 gap-2.5 md:flex md:h-[310px] md:items-end md:gap-2 lg:gap-3">
+        {MELODIC_NOTES_BY_PITCH.map((note) => {
           const isActive = activeNoteIndex === note.index;
           const isTarget = highlightedNoteIndex === note.index;
 
@@ -64,7 +64,7 @@ export function XylophoneStage({
               }}
               aria-label={`${note.numberLabel} ${note.solfege} 彩虹木琴键`}
               data-testid={`xylo-key-${note.index}`}
-              className={`group relative flex min-h-[112px] cursor-pointer flex-col items-center justify-between rounded-3xl border-4 border-b-8 px-1.5 py-3 text-white shadow-md transition-transform select-none sm:min-h-0 sm:flex-1 sm:h-[var(--bar-height)] sm:py-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
+              className={`group relative flex min-w-0 min-h-[112px] cursor-pointer flex-col items-center justify-between rounded-3xl border-4 border-b-8 px-1.5 py-3 text-white shadow-md transition-transform select-none md:min-h-0 md:flex-1 md:h-[var(--bar-height)] md:px-0.5 md:py-4 lg:px-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
                 note.bgClass
               } ${
                 isActive
@@ -95,14 +95,14 @@ export function XylophoneStage({
 
               {/* Big solfege + number label */}
               <div className="flex flex-col items-center leading-none">
-                <span className="text-2xl font-black drop-shadow-sm sm:text-3xl">
+                <span className="whitespace-nowrap text-2xl font-black drop-shadow-sm lg:text-3xl">
                   {note.numberLabel}
                 </span>
                 <span className="mt-0.5 text-xs font-extrabold tracking-wide text-white/95 sm:text-sm">
                   {note.solfege}
                 </span>
                 <span className="mt-1 hidden rounded-full bg-black/15 px-2 py-0.5 text-[10px] font-bold text-white/90 lg:inline-block">
-                  键 {note.shortcuts[1].toUpperCase()}
+                  键 {note.shortcuts.at(-1)?.toUpperCase()}
                 </span>
               </div>
 

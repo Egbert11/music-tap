@@ -1,6 +1,6 @@
 import { useRef, type PointerEvent } from 'react';
 import { Star } from 'lucide-react';
-import { ANIMAL_CHOIR } from '../music/instruments';
+import { ANIMAL_CHOIR, MELODIC_NOTES_BY_PITCH } from '../music/instruments';
 import { AnimalChoirSvg } from './InstrumentFaces';
 
 interface AnimalChoirStageProps {
@@ -38,18 +38,19 @@ export function AnimalChoirStage({
       className="mx-auto w-full max-w-5xl rounded-[2rem] border-4 border-emerald-200 bg-gradient-to-b from-emerald-50/95 to-sky-100/90 p-3 shadow-xl sm:p-5"
     >
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
-        {ANIMAL_CHOIR.map((member) => {
+        {MELODIC_NOTES_BY_PITCH.map(({ index }) => {
+          const member = ANIMAL_CHOIR[index];
           const isSinging = activeNoteIndex === member.noteIndex;
           const isTarget = highlightedNoteIndex === member.noteIndex;
 
           return (
             <button
-              key={member.id}
+              key={member.noteIndex}
               type="button"
               onPointerDown={(e) => handlePointerDown(member.noteIndex, e)}
               onClick={() => handleClick(member.noteIndex)}
               aria-label={`${member.name} ${member.numberLabel} ${member.solfege}`}
-              data-testid={`choir-animal-${member.id}`}
+              data-testid={`choir-note-${member.noteIndex}`}
               className={`relative flex min-h-[126px] cursor-pointer flex-col items-center justify-center rounded-3xl border-4 border-b-8 bg-gradient-to-b px-2 py-2.5 text-slate-800 shadow-md transition-transform select-none sm:min-h-[148px] focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-400 ${
                 member.bgClass
               } ${
