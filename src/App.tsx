@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { resolvePlaygroundUrl } from './lib/portal';
 import confetti from 'canvas-confetti';
 import {
   Drum,
@@ -428,7 +429,7 @@ export function App() {
       <header className="relative z-20 mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
           <a
-            href="https://game.kvlab.cn/"
+            href={resolvePlaygroundUrl()}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-b-4 border-sky-300 bg-white/90 px-3.5 py-1.5 text-sm font-black text-sky-700 shadow-sm transition-all hover:bg-sky-50 active:translate-y-0.5 active:border-b-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-400"
           >
             <Home className="h-4 w-4 text-sky-500" aria-hidden="true" />
